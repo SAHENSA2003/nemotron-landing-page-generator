@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bean There - Specialty Coffee, Kolkata</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --bg: #1a130e; --fg: #f5f0e8; --accent: #c9a876;
+    --card: #241c16; --border: #3d3028; --muted: #a89b8d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1.1; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; height: auto; }
+  .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* Navbar */
+  .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(26,19,14,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); transition: transform 0.3s ease; }
+  .navbar.scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+  .logo svg { width: 28px; height: 28px; }
+  .nav-links { display: none; gap: 2rem; list-style: none; font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+  .nav-links a { position: relative; transition: color 0.2s; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s; }
+  .nav-links a:hover { color: var(--fg); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { display: none; padding: 0.6rem 1.25rem; background: var(--accent); color: var(--bg); border-radius: 999px; font-weight: 600; font-size: 0.875rem; transition: transform 0.2s, box-shadow 0.2s; }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,168,118,0.3); }
+  .menu-btn { display: flex; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 0.5rem; z-index: 101; }
+  .menu-btn span { display: block; width: 24px; height: 2px; background: var(--fg); border-radius: 2px; transition: 0.3s; transform-origin: center; }
+  .menu-btn.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+  .menu-btn.active span:nth-child(2) { opacity: 0; }
+  .menu-btn.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+  .mobile-menu { position: fixed; top: 0; right: -100%; width: 100%; max-width: 320px; height: 100vh; background: var(--bg); padding: 6rem 2rem 2rem; display: flex; flex-direction: column; gap: 1.5rem; transition: right 0.4s cubic-bezier(0.77,0,0.175,1); z-index: 100; border-left: 1px solid var(--border); }
+  .mobile-menu.open { right: 0; }
+  .mobile-menu a { font-family: 'Space Grotesk'; font-size: 1.5rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+  .mobile-menu a:hover { color: var(--accent); }
+  .mobile-menu .nav-cta { align-self: flex-start; margin-top: 1rem; }
+  @media (min-width: 768px) {
+    .nav-links, .nav-cta { display: flex; }
+    .menu-btn { display: none; }
+    .mobile-menu { display: none; }
+  }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding-top: 72px; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(201,168,118,0.12) 0%, transparent 70%), url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.05; pointer-events: none; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, #2d2218 0%, var(--bg) 60%); z-index: 0; }
+  .hero-content { position: relative; z-index: 1; width: 100%; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(201,168,118,0.1); border: 1px solid rgba(201,168,118,0.2); border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem; opacity: 0; transform: translateY(20px); }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -0.03em; margin-bottom: 1.5rem; opacity: 0; transform: translateY(30px); }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: clamp(1rem, 2vw, 1.25rem); color: var(--muted); max-width: 540px; margin-bottom: 2.5rem; opacity: 0; transform: translateY(30px); line-height: 1.7; }
+  .hero-cta { display: inline-flex; align-items: center; gap: 0.75rem; padding: 1rem 2rem; background: var(--accent); color: var(--bg); border-radius: 999px; font-weight: 600; font-size: 1rem; transition: transform 0.2s, box-shadow 0.2s; opacity: 0; transform: translateY(30px); }
+  .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(201,168,118,0.3); }
+  .hero-cta svg { width: 20px; height: 20px; transition: transform 0.3s; }
+  .hero-cta:hover svg { transform: translateX(4px); }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); opacity: 0; transform: translateY(20px); }
+  .stat { display: flex; flex-direction: column; }
+  .stat-value { font-family: 'Space Grotesk'; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; color: var(--fg); line-height: 1; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem; }
+  .scroll-indicator { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0; animation: bounce 2s infinite 2.5s; }
+  .scroll-indicator svg { width: 24px; height: 24px; animation: float 1.5s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+  @media (min-width: 768px) { .hero { padding-top: 0; } }
+
+  /* Section */
+  .section { padding: 6rem 0; position: relative; }
+  .section-header { text-align: center; margin-bottom: 4rem; }
+  .section-tag { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 1rem; }
+  .section-title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
+  .section-desc { color: var(--muted); max-width: 600px; margin: 0 auto; font-size: 1.05rem; }
+
+  /* About */
+  .about { background: linear-gradient(180deg, var(--bg) 0%, #140e0a 100%); }
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+  @media (min-width: 900px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+  .about-img { position: relative; aspect-ratio: 4/3; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #2d2218 0%, #1a130e 100%); }
+  .about-img::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.1'/%3E%3C/svg%3E"); opacity: 0.1; }
+  .coffee-cup { position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%); width: 70%; max-width: 280px; }
+  .steam { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 60px; height: 80px; }
+  .steam path { stroke: rgba(245,240,232,0.3); stroke-width: 1.5; fill: none; animation: steamRise 2s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay: 0.3s; }
+  .steam path:nth-child(3) { animation-delay: 0.6s; }
+  @keyframes steamRise { 0%{opacity:0.4;transform:translateY(0) scaleY(0.8)} 50%{opacity:0.8} 100%{opacity:0;transform:translateY(-40px) scaleY(1.2)} }
+  .about-content h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom: 1.5rem; }
+  .about-content p { color: var(--muted); margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.8; }
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2rem; }
+  .feature { display: flex; gap: 0.75rem; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; transition: border-color 0.3s, transform 0.3s; }
+  .feature:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .feature-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #b8956a); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--bg); }
+  .feature-icon svg { width: 20px; height: 20px; }
+  .feature h4 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .feature p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+  /* Menu */
+  .menu { background: var(--bg); }
+  .menu-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 3rem; }
+  .tab-btn { padding: 0.75rem 1.5rem; background: var(--card); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: all 0.3s; }
+  .tab-btn:hover, .tab-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(201,168,118,0.1); }
+  .menu-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+  .menu-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; opacity: 0; transform: translateY(30px); }
+  .menu-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .menu-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem; }
+  .menu-card h3 { font-size: 1.1rem; font-weight: 600; }
+  .menu-card .price { font-family: 'Space Grotesk'; font-size: 1.25rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .menu-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.6; }
+  .menu-card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .rating { display: flex; align-items: center; gap: 0.25rem; color: var(--accent); font-size: 0.85rem; }
+  .rating svg { width: 16px; height: 16px; fill: currentColor; }
+  .add-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(201,168,118,0.1); }
+  .add-btn svg { width: 18px; height: 18px; }
+
+  /* Visit */
+  .visit { background: linear-gradient(180deg, #140e0a 0%, var(--bg) 100%); }
+  .visit-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+  @media (min-width: 900px) { .visit-grid { grid-template-columns: 1fr 1fr; } }
+  .visit-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 3rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .visit-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), #e8d4b8); }
+  .visit-icon { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, rgba(201,168,118,0.2), rgba(201,168,118,0.05)); border: 1px solid rgba(201,168,118,0.2); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; color: var(--accent); }
+  .visit-icon svg { width: 28px; height: 28px; }
+  .visit-card h3 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .visit-card p { color: var(--muted); margin-bottom: 1.5rem; }
+  .visit-details { text-align: left; display: flex; flex-direction: column; gap: 1rem; }
+  .detail-row { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--fg); }
+  .detail-row svg { width: 20px; height: 20px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+  .detail-row strong { display: block; font-size: 0.9rem; margin-bottom: 0.125rem; }
+  .detail-row span { font-size: 0.9rem; color: var(--muted); }
+  .map-placeholder { aspect-ratio: 1; border-radius: 24px; background: linear-gradient(135deg, #2d2218 0%, #1a130e 100%); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--muted); position: relative; overflow: hidden; }
+  .map-placeholder::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); }
+  .map-pin { width: 48px; height: 48px; background: var(--accent); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; animation: pinDrop 0.6s cubic-bezier(0.68,-0.55,0.27,1.55) forwards; opacity: 0; }
+  .map-pin svg { width: 24px; height: 24px; color: var(--bg); transform: rotate(45deg); }
+  @keyframes pinDrop { from{opacity:0;transform:rotate(-45deg) translateY(-60px) scale(0.5)} to{opacity:1;transform:rotate(-45deg) translateY(0) scale(1)} }
+
+  /* Footer */
+  .footer { background: #0d0806; border-top: 1px solid var(--border); padding: 4rem 0 2rem; }
+  .footer-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; margin-bottom: 3rem; }
+  @media (min-width: 640px) { .footer-grid { grid-template-columns: 2fr repeat(3, 1fr); } }
+  .footer-brand { max-width: 300px; }
+  .footer-brand .logo { margin-bottom: 1rem; font-size: 1.5rem; }
+  .footer-brand p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .social { display: flex; gap: 0.75rem; }
+  .social a { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: center; color: var(--muted); transition: all 0.3s; }
+  .social a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .social svg { width: 18px; height: 18px; }
+  .footer-col h4 { font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 1.25rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+  .footer-col a { color: var(--muted); font-size: 0.9rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--accent); }
+  .newsletter-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .newsletter-form input { padding: 0.875rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+  .newsletter-form input:focus { border-color: var(--accent); }
+  .newsletter-form input::placeholder { color: var(--muted); }
+  .newsletter-form button { padding: 0.875rem; background: var(--accent); color: var(--bg); border: none; border-radius: 8px; font-weight: 600; font-family: inherit; cursor: pointer; transition: transform 0.2s; }
+  .newsletter-form button:hover { transform: scale(1.02); }
+  .footer-bottom { padding-top: 2rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+  .footer-bottom a { color: var(--muted); transition: color 0.2s; }
+  .footer-bottom a:hover { color: var(--accent); }
+  @media (min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; } }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="container nav-inner">
+    <a href="#" class="logo" aria-label="Bean There Home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2C9.4 2 4 7.4 4 14c0 4.5 2.8 8.3 6.7 9.7.3.1.6.2.9.2.4 0 .7-.1 1-.3 3.8-2.2 6.5-5.8 6.5-10.1C28 7.4 22.6 2 16 2zm0 24c-5.5 0-10-4.5-10-10S10.5 6 16 6s10 4.5 10 10-4.5 10-10 10z" stroke="currentColor" stroke-width="2"/><path d="M16 6v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Bean There
+    </a>
+    <ul class="nav-links" role="menubar">
+      <li role="none"><a href="#about" role="menuitem">About</a></li>
+      <li role="none"><a href="#menu" role="menuitem">Menu</a></li>
+      <li role="none"><a href="#visit" role="menuitem">Visit</a></li>
+    </ul>
+    <a href="#menu" class="nav-cta">Order Now</a>
+    <button class="menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Mobile menu">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#visit">Visit</a>
+    <a href="#menu" class="nav-cta">Order Now</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+      <div class="hero-badge">Specialty Coffee Roasters ☕</div>
+      <h1 id="hero-title">Crafted Coffee, <span>Kolkata Style</span></h1>
+      <p>Single-origin beans, precision roasted in small batches. Experience the perfect cup at our Park Street flagship.</p>
+      <a href="#menu" class="hero-cta">Explore Menu
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <div class="hero-stats" role="list" aria-label="Coffee statistics">
+        <div class="stat" role="listitem"><span class="stat-value" data-count="12">0</span><span class="stat-label">Single Origins</span></div>
+        <div class="stat" role="listitem"><span class="stat-value" data-count="8">0</span><span class="stat-label">Brew Methods</span></div>
+        <div class="stat" role="listitem"><span class="stat-value" data-count="2019">0</span><span class="stat-label">Established</span></div>
+        <div class="stat" role="listitem"><span class="stat-value" data-count="50">0</span><span class="stat-label">Seats</span></div>
+      </div>
+    </div>
+    <div class="scroll-indicator" aria-hidden="true">
+      <span>Scroll</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+    </div>
+  </section>
+
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-img" aria-hidden="true">
+          <svg class="coffee-cup" viewBox="0 0 120 140" fill="none" stroke="rgba(245,240,232,0.15)" stroke-width="1.5">
+            <path d="M25 120 L25 40 Q25 25 35 25 L85 25 Q95 25 95 40 L95 120 Q95 130 85 130 L35 130 Q25 130 25 120"/>
+            <path d="M95 45 Q115 45 115 70 Q115 95 95 95" stroke-dasharray="5 5"/>
+            <ellipse cx="60" cy="30" rx="30" ry="5" stroke="rgba(245,240,232,0.1)" fill="none"/>
+            <ellipse cx="60" cy="120" rx="35" ry="5" stroke="rgba(245,240,232,0.1)" fill="none"/>
+          </svg>
+          <svg class="steam" viewBox="0 0 60 80" fill="none" aria-hidden="true">
+            <path d="M30 70 Q20 40 30 10 Q40 40 30 70"/>
+            <path d="M25 75 Q18 45 25 15 Q32 45 25 75"/>
+            <path d="M35 75 Q42 45 35 15 Q28 45 35 75"/>
+          </svg>
+        </div>
+        <div class="about-content">
+          <h2 id="about-title">Our Story</h2>
+          <p>Founded in 2019 on Park Street, Bean There began with a simple mission: bring globally-sourced, ethically-roasted specialty coffee to Kolkata's vibrant cafe culture.</p>
+          <p>We work directly with farmers across Ethiopia, Colombia, and India's own Baba Budan hills. Every batch is roasted in-house on our Loring Smart Roaster, ensuring precision and consistency you can taste.</p>
+          <div class="features">
+            <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><div><h4>Direct Trade</h4><p>Fair prices, direct relationships</p></div></article>
+            <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><h4>Fresh Roasted</h4><p>Weekly small-batch roasts</p></div></article>
+            <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 18v-8z"/><path d="M3 9l9 7 9-7"/></svg></div><div><h4>Expert Baristas</h4><p>SCA certified team</p></div></article>
+            <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><h4>Community Hub</h4><p>Workshops & cuppings weekly</p></div></article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section menu" id="menu" aria-labelledby="menu-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Our Offerings</span>
+        <h2 id="menu-title" class="section-title">Seasonal Menu</h2>
+        <p class="section-desc">Rotating single origins and signature blends. All prices in INR.</p>
+      </header>
+      <div class="menu-tabs" role="tablist" aria-label="Menu categories">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="espresso">Espresso</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="filter">Filter</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="specialty">Specialty</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="cold">Cold Brew</button>
+      </div>
+      <div class="menu-grid" role="tabpanel" aria-label="Espresso menu">
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Signature Espresso</h3><span class="price">₹120</span></header>
+          <p>Our house blend. Chocolate, caramel, red apple. Great with milk.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.8</div><button class="add-btn" aria-label="Add Signature Espresso to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Cortado</h3><span class="price">₹140</span></header>
+          <p>Double shot, equal parts steamed milk. Balanced, sweet, velvety.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.9</div><button class="add-btn" aria-label="Add Cortado to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Flat White</h3><span class="price">₹160</span></header>
+          <p>Double ristretto, microfoam milk. Australian cafe standard.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.7</div><button class="add-btn" aria-label="Add Flat White to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Mocha</h3><span class="price">₹180</span></header>
+          <p>Espresso, house-made cacao syrup, steamed milk, cacao nibs.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.6</div><button class="add-btn" aria-label="Add Mocha to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Americano</h3><span class="price">₹110</span></header>
+          <p>Double shot, hot water. Clean, bright, showcases origin character.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.5</div><button class="add-btn" aria-label="Add Americano to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+        <article class="menu-card">
+          <header class="menu-card-header"><h3>Macchiato</h3><span class="price">₹130</span></header>
+          <p>Double shot, dollop of foam. Intense espresso with a touch of silk.</p>
+          <footer class="menu-card-footer"><div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.7</div><button class="add-btn" aria-label="Add Macchiato to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section visit" id="visit" aria-labelledby="visit-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Find Us</span>
+        <h2 id="visit-title" class="section-title">Visit Our Flagship</h2>
+        <p class="section-desc">Park Street, Kolkata. Open daily 8AM–10PM.</p>
+      </header>
+      <div class="visit-grid">
+        <div class="visit-card">
+          <div class="visit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 18v-8z"/><path d="M3 9l9 7 9-7"/><path d="M9 22V12h6v10"/></svg></div>
+          <h3>Location</h3>
+          <p>Ground floor, heritage building with original brick walls and high ceilings.</p>
+          <div class="visit-details">
+            <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 18v-8z"/><path d="M3 9l9 7 9-7"/><path d="M9 22V12h6v10"/></svg><div><strong>Address</strong><span>42 Park Street, Kolkata 700016</span></div></div>
+            <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><strong>Hours</strong><span>Daily 8:00 AM – 10:00 PM</span></div></div>
+            <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><div><strong>Phone</strong><span>+91 33 4001 2345</span></div></div>
+            <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M18 8h2a2 2 0 0 1 2 2v2"/><path d="M2 12h20"/></svg><div><strong>Email</strong><span>hello@beanthere.kolkata</span></div></div>
+          </div>
+        </div>
+        <div class="map-placeholder" aria-label="Map showing Bean There location on Park Street, Kolkata">
+          <div class="map-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg></div>
+          <span style="font-size:0.9rem;text-align:center;max-width:200px">Interactive map would load here<br>Park Street Metro - 3 min walk</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" aria-label="Bean There Home">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2C9.4 2 4 7.4 4 14c0 4.5 2.8 8.3 6.7 9.7.3.1.6.2.9.2.4 0 .7-.1 1-.3 3.8-2.2 6.5-5.8 6.5-10.1C28 7.4 22.6 2 16 2zm0 24c-5.5 0-10-4.5-10-10S10.5 6 16 6s10 4.5 10 10-4.5 10-10 10z" stroke="currentColor" stroke-width="2"/><path d="M16 6v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Bean There
+        </a>
+        <p>Specialty coffee roasted in Kolkata. Direct trade, fresh weekly, crafted with precision.</p>
+        <div class="social" role="list" aria-label="Social links">
+          <a href="#" role="listitem" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="#" role="listitem" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
+          <a href="#" role="listitem" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        </div>
+      </div>
+      <nav class="footer-col" aria-label="Quick links">
+        <h4>Quick Links</h4>
+        <ul><li><a href="#about">Our Story</a></li><li><a href="#menu">Menu</a></li><li><a href="#visit">Visit Us</a></li><li><a href="#">Wholesale</a></li></ul>
+      </nav>
+      <nav class="footer-col" aria-label="Coffee info">
+        <h4>Coffee</h4>
+        <ul><li><a href="#">Single Origins</a></li><li><a href="#">Blends</a></li><li><a href="#">Subscriptions</a></li><li><a href="#">Brew Guides</a></li></ul>
+      </nav>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p style="color:var(--muted);font-size:.9rem;margin-bottom:1rem">Roast updates, events, subscriber-only lots.</p>
+        <form class="newsletter-form" aria-label="Newsletter signup">
+          <input type="email" placeholder="your@email.com" aria-label="Email address" required>
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Bean There. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="#">Privacy</a><span style="margin:0 .5rem;color:var(--border)">·</span><a href="#">Terms</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Navbar scroll effect
+  const navbar = document.querySelector('.navbar');
+  ScrollTrigger.create({
+    start: 'top -80',
+    end: 99999,
+    toggleClass: { targets: navbar, className: 'scrolled' }
+  });
+
+  // Mobile menu
+  const menuBtn = document.querySelector('.menu-btn');
+  const mobileMenu = document.querySelector('.mobile-menu');
+  menuBtn?.addEventListener('click', () => {
+    const open = menuBtn.classList.toggle('active');
+    mobileMenu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    menuBtn.classList.remove('active');
+    mobileMenu.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }));
+
+  // Hero entrance animation
+  const heroTl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 1 } });
+  heroTl
+    .to('.hero-badge', { opacity: 1, y: 0 })
+    .to('.hero h1', { opacity: 1, y: 0 }, '-=0.6')
+    .to('.hero p', { opacity: 1, y: 0 }, '-=0.5')
+    .to('.hero-cta', { opacity: 1, y: 0 }, '-=0.4')
+    .to('.hero-stats', { opacity: 1, y: 0 }, '-=0.3')
+    .to('.scroll-indicator', { opacity: 0.6 }, '-=0.2');
+
+  // Counter animation for stats
+  document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+    const target = +el.dataset.count;
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 85%',
+      onEnter: () => gsap.to(el, {
+        innerText: target,
+        duration: 2,
+        ease: 'power2.out',
+        snap: { innerText: 1 },
+        onUpdate: function() { el.innerText = Math.round(this.targets()[0].innerText); }
+      }),
+      once: true
+    });
+  });
+
+  // About section scroll animations
+  gsap.utils.toArray('.about-content > *').forEach((el, i) => {
+    gsap.from(el, {
+      scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
+      y: 40, opacity: 0, duration: 0.8, ease: 'power3.out', delay: i * 0.1
+    });
+  });
+  gsap.utils.toArray('.feature').forEach((el, i) => {
+    gsap.from(el, {
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+      y: 30, opacity: 0, duration: 0.6, ease: 'power3.out', delay: i * 0.08
+    });
+  });
+
+  // Menu tabs
+  const tabs = document.querySelectorAll('.tab-btn');
+  const grid = document.querySelector('.menu-grid');
+  const menuData = {
+    espresso: [
+      {name:'Signature Espresso',price:'₹120',desc:'Our house blend. Chocolate, caramel, red apple. Great with milk.',rating:4.8},
+      {name:'Cortado',price:'₹140',desc:'Double shot, equal parts steamed milk. Balanced, sweet, velvety.',rating:4.9},
+      {name:'Flat White',price:'₹160',desc:'Double ristretto, microfoam milk. Australian cafe standard.',rating:4.7},
+      {name:'Mocha',price:'₹180',desc:'Espresso, house-made cacao syrup, steamed milk, cacao nibs.',rating:4.6},
+      {name:'Americano',price:'₹110',desc:'Double shot, hot water. Clean, bright, showcases origin character.',rating:4.5},
+      {name:'Macchiato',price:'₹130',desc:'Double shot, dollop of foam. Intense espresso with a touch of silk.',rating:4.7}
+    ],
+    filter: [
+      {name:'V60 Pour Over',price:'₹180',desc:'Clean, bright, tea-like body. Highlights floral notes.',rating:4.8},
+      {name:'Chemex',price:'₹200',desc:'Thick filter, crystal clarity. Serves two.',rating:4.7},
+      {name:'Kalita Wave',price:'₹180',desc:'Flat bottom, even extraction. Sweet, balanced cup.',rating:4.6},
+      {name:'AeroPress',price:'₹160',desc:'Immersion + pressure. Rich, full-bodied, low acidity.',rating:4.7},
+      {name:'French Press',price:'₹150',desc:'Full immersion, metal filter. Heavy body, robust.',rating:4.5},
+      {name:'Cold Drip',price:'₹220',desc:'8-hour slow drip. Concentrated, wine-like complexity.',rating:4.9}
+    ],
+    specialty: [
+      {name:'Cascara Fizz',price:'₹200',desc:'Coffee cherry tea, tonic, citrus. Naturally caffeinated.',rating:4.6},
+      {name:'Espresso Tonic',price:'₹190',desc:'Double shot, premium tonic, lime. Refreshing, bitter-sweet.',rating:4.7},
+      {name:'Affogato',price:'₹220',desc:'Vanilla bean gelato, hot espresso, cacao nibs.',rating:4.9},
+      {name:'Irish Coffee',price:'₹350',desc:'Jameson, demerara, espresso, whipped cream.',rating:4.8},
+      {name:'Matcha Espresso',price:'₹210',desc:'Ceremonial matcha, espresso, oat milk. Earthy meets roast.',rating:4.5},
+      {name:'Orange Espresso',price:'₹180',desc:'Fresh orange juice, espresso, ice. Bright, juicy.',rating:4.6}
+    ],
+    cold: [
+      {name:'Cold Brew',price:'₹160',desc:'18-hour steep, double filtered. Chocolate, zero bitterness.',rating:4.8},
+      {name:'Nitro Cold Brew',price:'₹200',desc:'Nitrogen infused. Creamy cascade, no milk needed.',rating:4.9},
+      {name:'Cold Brew Tonic',price:'₹190',desc:'Cold brew, tonic water, grapefruit. Sparkling, complex.',rating:4.7},
+      {name:'Iced Latte',price:'₹180',desc:'Double shot, cold milk, ice. Classic, smooth.',rating:4.6},
+      {name:'Iced Mocha',price:'₹200',desc:'Cold brew, cacao syrup, oat milk. Dessert in a cup.',rating:4.7},
+      {name:'Cold Brew Float',price:'₹220',desc:'Cold brew, vanilla ice cream, cacao nibs.',rating:4.8}
+    ]
+  };
+  function renderMenu(category) {
+    const items = menuData[category];
+    grid.innerHTML = items.map((item, i) => `
+      <article class="menu-card" style="animation-delay:${i*80}ms">
+        <header class="menu-card-header"><h3>${item.name}</h3><span class="price">${item.price}</span></header>
+        <p>${item.desc}</p>
+        <footer class="menu-card-footer">
+          <div class="rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${item.rating}</div>
+          <button class="add-btn" aria-label="Add ${item.name} to order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        </footer>
+      </article>
+    `).join('');
+    gsap.from('.menu-card', { y: 30, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out' });
+  }
+  tabs.forEach(btn => btn.addEventListener('click', () => {
+    tabs.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    renderMenu(btn.dataset.tab);
+  }));
+  renderMenu('espresso');
+
+  // Visit section animations
+  gsap.from('.visit-card', {
+    scrollTrigger: { trigger: '.visit-card', start: 'top 80%', toggleActions: 'play none none reverse' },
+    y: 50, opacity: 0, duration: 0.8, ease: 'power3.out'
+  });
+  gsap.from('.map-placeholder', {
+    scrollTrigger: { trigger: '.map-placeholder', start: 'top 80%', toggleActions: 'play none none reverse' },
+    y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.2
+  });
+  gsap.from('.map-pin', {
+    scrollTrigger: { trigger: '.map-placeholder', start: 'top 70%', toggleActions: 'play none none reverse' },
+    opacity: 0, y: -60, scale: 0.5, duration: 0.6, ease: 'back.out(1.7)', delay: 0.4
+  });
+
+  // Footer animations
+  gsap.utils.toArray('.footer-brand, .footer-col').forEach((el, i) => {
+    gsap.from(el, {
+      scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
+      y: 30, opacity: 0, duration: 0.6, ease: 'power3.out', delay: i * 0.1
+    });
+  });
+</script>
+</body>
+</html>
+  // Smooth scroll for anchor links

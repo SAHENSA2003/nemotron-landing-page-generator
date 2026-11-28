@@ -1,0 +1,4 @@
+.env
+.vscode/
+backup-*.html
+node_modules/
